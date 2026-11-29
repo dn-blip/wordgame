@@ -1,0 +1,18 @@
+# binaries
+*.o
+*.obj
+
+*.exe
+*.out
+*.app
+a.out
+wg
+
+build/
+bin/
+*.dSYM/
+
+# editor
+.vscode/
+.idea/
+.DS_Store
