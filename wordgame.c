@@ -168,9 +168,7 @@ main()
 
       guesses--;
 
-    } else {
-      fprintf(stderr, "\nSorry: %s is not a word I know.\n", word);
-    }
+    } else fprintf(stderr, "\nSorry: %s is not a word I know.\n", word);
 
   }
 
