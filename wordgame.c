@@ -8,7 +8,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -70,7 +69,7 @@ mark(const char input[], const char correct[])
 
   length = strlen(input);
 
-  output = (char *)malloc(sizeof(char) * length);
+  output = (char *)malloc(length + 1);
 
   if (!output) return NULL;
 
@@ -92,8 +91,6 @@ mark(const char input[], const char correct[])
       /* They guessed the letter in the wrong place or an extra of the letter. */
       if (correct[i] != letter) 
       {
-        /* I don't know why this works. I came up with it when I should have been doing
-         * actual work. */
         if (totalocc(input, letter) > totalocc(correct, letter)) output[i] = '!';
         else output[i] = '*';
       }
@@ -106,20 +103,6 @@ mark(const char input[], const char correct[])
   return output;
 }
 
-  const char *
-getrandomword()
-{
-  unsigned int i, min, max;
-
-  srand(time(NULL));
-  min = 1;
-  max = words_len;
-
-  i = rand() % (max - min + 1) + min;
-
-  return words[i];
-}
-
   int 
 main()
 {
@@ -128,9 +111,9 @@ main()
   const char *correct;
   unsigned short guesses;
 
-/* Debugging mark()'s logic. */
+  /* Debugging mark()'s logic. */
 #ifndef DEBUG
-  correct = getrandomword();
+  correct = words[rand() % words_len];
 #else
   correct = "planet";
 #endif
@@ -140,6 +123,9 @@ main()
 #endif
 
   guesses = 7;
+  qsort(&words[0], words_len, sizeof(char *), cmpwrd);
+
+  srand(time(NULL));
 
   while(guesses > 0) 
   {
@@ -162,11 +148,10 @@ main()
       word[strcspn(word, "\n")] = '\0';
     }
 
-    qsort(&words[0], words_len, sizeof(char *), cmpwrd);
 
     if (exists(word)) 
     {
-      const char *marked;
+      char *marked;
 
       if (strcmp(word, correct) == 0) {
         fprintf(stderr, "Nice! You got it!\n");
@@ -176,7 +161,10 @@ main()
       marked = mark(word, correct);
 
       if (marked != NULL)
+      {
         fprintf(stderr, "%s\n", marked);
+        free(marked);
+      }
 
       guesses--;
 

@@ -97,7 +97,6 @@ exists	wordgame.c	/^exists(const char *word) $/;"	f	typeref:typename:int	signatu
 false	wordgame.c	/^#define false /;"	d	file:
 game	Makefile	/^game: wordgame.c words.h$/;"	t
 generate_header	words.py	/^def generate_header(inc_guard, filename, data):$/;"	f	access:public	signature:(inc_guard, filename, data)
-getrandomword	wordgame.c	/^getrandomword()$/;"	f	typeref:typename:const char *	signature:()
 lines	words.py	/^        lines = raw.splitlines()$/;"	v	access:public
 main	wordgame.c	/^main()$/;"	f	typeref:typename:int	signature:()
 mark	wordgame.c	/^mark(const char input[], const char correct[])$/;"	f	typeref:typename:char *	signature:(const char input[],const char correct[])
