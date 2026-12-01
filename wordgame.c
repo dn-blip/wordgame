@@ -16,6 +16,9 @@
 #define true 1
 #define false 0
 
+static int version_major = 0;
+static int version_minor = 0;
+static int version_patch = 2;
 
 /* Trick taken from qsort(3)'s man page. It turns out that w1 and w2 are char **, not 
  * char *.*/
@@ -41,8 +44,7 @@ exists(const char *word)
   size_t 
 totalocc(const char *s, char c)
 {
-  unsigned i;
-  size_t occ;
+  size_t i, occ;
 
   if (!s) return 0;
   if (c == '\0') return 1;
@@ -52,7 +54,6 @@ totalocc(const char *s, char c)
   for (i = 0; i < strlen(s); i++) 
     if (s[i] == c) occ++;
 
-
   return occ;
 }
 
@@ -61,7 +62,7 @@ totalocc(const char *s, char c)
 mark(const char input[], const char correct[])
 {
   size_t length;
-  char *output;
+  char *out;
   unsigned i;
 
   if (!input) return NULL;
@@ -69,11 +70,11 @@ mark(const char input[], const char correct[])
 
   length = strlen(input);
 
-  output = (char *)malloc(length + 1);
+  out = (char *)malloc(length + 1);
 
-  if (!output) return NULL;
+  if (!out) return NULL;
 
-  output[length] = '\0';
+  out[length] = '\0';
 
   for (i = 0; i < length; i++)
   {
@@ -81,18 +82,18 @@ mark(const char input[], const char correct[])
 
     letter = input[i];
 
-    if (strchr(correct, letter) == NULL) output[i] = '!';
+    if (strchr(correct, letter) == NULL) out[i] = '!';
     /* The letter is present. */
     else 
     {
       /* They guessed the letter in the right place. */
-      if (correct[i] == letter) output[i] = letter;
+      if (correct[i] == letter) out[i] = letter;
 
       /* They guessed the letter in the wrong place or an extra of the letter. */
       if (correct[i] != letter) 
       {
-        if (totalocc(input, letter) > totalocc(correct, letter)) output[i] = '!';
-        else output[i] = '*';
+        if (totalocc(input, letter) > totalocc(correct, letter)) out[i] = '!';
+        else out[i] = '*';
       }
 
     }
@@ -100,18 +101,46 @@ mark(const char input[], const char correct[])
   }
 
 
-  return output;
+  return out;
 }
 
+void usage()
+{
+  fflush(stderr);
+
+  fprintf(stderr, "wordgame: a Wordle-like word game.\n");
+  fprintf(stderr, "No options. Just play.\n");
+  fprintf(stderr, "An exclamation mark (!) means the letter is incorrect.\n");
+  fprintf(stderr, "An asterisk (*) means the letter is somewhere else.\n");
+  fprintf(stderr, "The character being echoed means it is correctly placed.\n");
+  exit(EXIT_FAILURE);
+}
+
+void version()
+{
+  fflush(stderr);
+  fprintf(stderr, "version %d.%d.%d\n", version_major, version_minor, version_patch);
+  exit(EXIT_FAILURE);
+}
+
+
   int 
-main()
+main(int argc, char **argv)
 {
   char word[7];
-  /* char correct[7]; */
   const char *correct;
   unsigned short guesses;
 
+  if (argc >= 2)
+  {
+    if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)
+      usage();
+    if (strcmp(argv[1], "-v") == 0 || strcmp(argv[1], "--version") == 0)
+      version();
+  }
+
   /* Debugging mark()'s logic. */
+  srand(time(NULL));
 #ifndef DEBUG
   correct = words[rand() % words_len];
 #else
@@ -119,20 +148,19 @@ main()
 #endif
 
 #ifdef DEBUG
+  fflush(stderr);
   fprintf(stderr, "Correct word: %s [debug]\n", correct);
 #endif
 
   guesses = 7;
   qsort(&words[0], words_len, sizeof(char *), cmpwrd);
 
-  srand(time(NULL));
-
   while(guesses > 0) 
   {
     size_t len;
 
-    fprintf(stderr, "Enter a %u-letter word: ", (unsigned)sizeof(word) - 1);
     fflush(stderr);
+    fprintf(stderr, "Enter a %u-letter word: ", (unsigned)sizeof(word) - 1);
 
 
     if (fgets(word, sizeof(word), stdin) == NULL) break;
